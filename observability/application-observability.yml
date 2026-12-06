@@ -1,0 +1,15 @@
+# Merge this block into each service's application.yml (cliente, categoria,
+# pedido and producto). Do not replace existing spring/datasource settings.
+management:
+  endpoints:
+    web:
+      exposure:
+      include: "*"
+  endpoint:
+    health:
+      show-details: always
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+

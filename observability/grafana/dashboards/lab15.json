@@ -1,0 +1,54 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 1,
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "mappings": [], "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] } }, "overrides": [] },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "targets": [{ "expr": "up{job=~\"$servicio\"}", "legendFormat": "{{job}}", "refId": "A" }],
+      "title": "Estado de los servicios (UP = 1)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps", "min": 0 }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } },
+      "targets": [{ "expr": "sum by (job) (rate(http_server_requests_seconds_count{job=~\"$servicio\"}[5m]))", "legendFormat": "{{job}}", "refId": "A" }],
+      "title": "Solicitudes HTTP por segundo",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s", "min": 0 }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "id": 3,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } },
+      "targets": [{ "expr": "sum by (job) (rate(http_server_requests_seconds_sum{job=~\"$servicio\"}[5m])) / clamp_min(sum by (job) (rate(http_server_requests_seconds_count{job=~\"$servicio\"}[5m])), 1e-9)", "legendFormat": "{{job}}", "refId": "A" }],
+      "title": "Latencia media HTTP (5 min)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes", "min": 0 }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "id": 4,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } },
+      "targets": [{ "expr": "sum by (job) (jvm_memory_used_bytes{job=~\"$servicio\", area=\"heap\"})", "legendFormat": "{{job}}", "refId": "A" }],
+      "title": "Memoria heap JVM",
+      "type": "timeseries"
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["lab15", "observability"],
+  "templating": { "list": [{ "current": { "selected": true, "text": "All", "value": "$__all" }, "datasource": { "type": "prometheus", "uid": "prometheus" }, "definition": "label_values(up, job)", "includeAll": true, "multi": true, "name": "servicio", "options": [], "query": { "query": "label_values(up, job)", "refId": "Prometheus-servicio-Variable-Query" }, "refresh": 1, "type": "query" }] },
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "Observabilidad de microservicios | Lab 15",
+  "uid": "lab15-observability",
+  "version": 1
+}

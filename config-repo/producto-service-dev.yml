@@ -1,0 +1,55 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: producto-service
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/bd_producto_dev
+    username: root
+    password:
+
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 2000
+            readTimeout: 3000
+          # Para la prueba de Bulkhead de la guia (categoria tarda 10 s).
+          categoria-service:
+            connectTimeout: 2000
+            readTimeout: 15000
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      categoriaService:
+        registerHealthIndicator: true
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+  retry:
+    instances:
+      categoriaRetry:
+        maxAttempts: 3
+        waitDuration: 2s
+  bulkhead:
+    instances:
+      categoriaBulkhead:
+        maxConcurrentCalls: 2
+        maxWaitDuration: 1s
+
+# Demora de 10 s pedida en la actividad final (GET /api/productos/{id}).
+# Cambiar a 0 para desactivarla.
+simulacion:
+  demora-producto-ms: 10000
